@@ -299,10 +299,11 @@ def start_raid():
 
         # 보스 행동
         print_msg(f"\n🤖 {boss['name']}의 행동 턴입니다.")
-        
+        #풀죽음
         if boss["flinched"]:
             print_msg(f"💤 {boss['name']}가 풀이 죽어 아무것도 하지 못했습니다!")
             boss['charging'] = False  
+        #일렉트로빔
         else:
             if boss['charging']:
                 boss['charging'] = False
@@ -328,6 +329,8 @@ def start_raid():
                     if boss['spa_stage'] < 6:
                         boss['spa_stage'] += 1
                         print_msg("🔺 브리두라스의 [일렉트로빔] 효과! 특수공격력이 확실하게 1랭크 상승합니다! (100% 확률)")
+            
+            #용성군
             else:
                 b_action = random.choice(['1', '2', '3', '4'])
                 
@@ -347,7 +350,7 @@ def start_raid():
                         if random.random() < 0.9:  
                             if random.random() < 0.05:  
                                 print_msg("🍃 바람의 축복 효과 발동! 5%의 회피율로 브리두라스의 용성군을 피해냈습니다!")
-                            else:
+                            else:    
                                 has_hit = True
                         else:
                             print_msg("💨 용성군이 빗나갔습니다!")
@@ -360,7 +363,7 @@ def start_raid():
                         # 공격이 적중했을 때만 랭크 다운 발생하도록 수정
                         boss['spa_stage'] = max(-6, boss['spa_stage'] - 2)
                         print_msg("🔻 브리두라스의 특수공격력이 크게 하락합니다.")
-                        
+                #스톤엣지        
                 elif b_action == '3':
                     print_msg("🪨 브리두라스의 스톤엣지 공격!")
                     has_hit = False
@@ -383,7 +386,7 @@ def start_raid():
                         dmg, _ = calculate_damage(100, boss['atk'], player['def'], 0, player['def_stage'], 0, 1.0)
                         player['hp'] = max(0, player['hp'] - dmg)
                         print_msg(f"💥 바위 기둥이 솟구치며 {dmg}의 피해를 입었습니다.")
-                        
+                #아이언 헤드       
                 elif b_action == '4':
                     print_msg("⚙️ 브리두라스의 아이언헤드 공격!")
                     has_hit = False
@@ -418,5 +421,4 @@ def start_raid():
         boss_attack_guaranteed = False  
         turn += 1
 
-if __name__ == "__main__":
-    start_raid()
+start_raid()
