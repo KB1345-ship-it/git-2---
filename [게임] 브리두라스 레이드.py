@@ -38,7 +38,7 @@ def calculate_damage(power, atk_stat, def_stat, atk_stage, def_stage, crit_chanc
     base_damage *= stab_bonus
     
     return max(1, int(base_damage)), is_crit
-
+#레이드 시작
 def start_raid():
     print("==================================================")
     print(" 🐉 브리두라스 레이드 (Ver 3.4) 🐉 ")
@@ -56,7 +56,7 @@ def start_raid():
     print("플레이할 포켓몬을 선택하세요:")
     print("1. 파르셀 (방어를 바탕으로 안정적인 플레이가 가능한 연타형 딜러)")
     print("2. 한카리아스 (운에 의존하지만 강력한 데미지를 자랑하는 치명타 딜러)")
-    
+    # 캐릭터 선택
     while True:
         choice = input("선택 (1 또는 2): ").strip()
         if choice in ['1', '2']:
@@ -71,6 +71,7 @@ def start_raid():
     }
     
     player = {}
+    #파르셀
     if choice == '1':
         # 선택한 포켓몬 변경점 안내(패치)
         print_msg("\n[선택 완료] 파르셀을 선택하셨습니다!")
@@ -83,7 +84,7 @@ def start_raid():
             "stab": 1.5
         }
     else:
-        #포켓몬 변경점 안내(패치)
+        #한카리아스
         print_msg("\n[선택 완료] 한카리아스를 선택하셨습니다!")
         print_msg("👉 특징: 땅가르기의 즉사 삭제, 특성이 스나이퍼로 변경됨, 기술 배치가 본가와는 달라짐, 기술들이 일부 변경됨\n")
         player = {
@@ -95,7 +96,7 @@ def start_raid():
         }
 
     turn = 1
-    boss_attack_guaranteed = False  # 구멍파기 복귀 턴 타겟팅
+    boss_attack_guaranteed = False  # 구멍파기 복귀
     
     while boss["hp"] > 0 and player["hp"] > 0:
         print(f"\n{"="*20} [ {turn} 턴 ] {"="*20}")
@@ -103,6 +104,7 @@ def start_raid():
         if boss['charging']:
             print("   ⚠️ 브리두라스가 에너지를 충전 중입니다! (다음 턴 일렉트로빔 발사)")
         print(f"■ 본인({player['name']}) HP: {int(player['hp'])}/{player['max_hp']} [공격: {format_stage(player['atk_stage'])} | 방어: {format_stage(player['def_stage'])}]")
+        #기충전(치확 버프)
         if player['focus_energy']:
             print(f"   🔥 기충전 상태 (급소 확률: {100 if player['name']=='파르셀' else 50}%)")
         print(f"   💚 남은 회복 횟수: {player['recover_left']}/3")
@@ -122,7 +124,7 @@ def start_raid():
                 print_msg(f"   💥 [치명타!] 급소에 맞았다! {dmg}의 대미지!")
             else:
                 print_msg(f"   🎯 {dmg}의 대미지.")
-            
+            #특성 : 지구력
             if random.random() < (1/3) and boss['def_stage'] < 6:
                 boss['def_stage'] += 1
                 print_msg("   🛡️ 브리두라스의 [지구력]으로 방어가 올랐다!")
@@ -132,17 +134,17 @@ def start_raid():
             boss_attack_guaranteed = True  # 다음 상대 공격 확정 피격 플래그 활성화
             turn_executed = True
             
-            # 공격 시전 완료 시 기충전 상태 소모
+            # 공격 시전 완료 시 기충전 소모
             if player['focus_energy']:
                 player['focus_energy'] = False
-
+        #레이드 클리어
         if boss["hp"] <= 0:
             print("\n==================================================")
             print(f"🎉 축하합니다! {turn}턴 만에 레이드 보스 브리두라스를 쓰러뜨렸습니다!")
             print("==================================================")
             break
 
-        # 일반 커맨드 선택창
+        #파르셀 기배
         if not turn_executed:
             if player["name"] == "파르셀":
                 while True:
@@ -160,10 +162,11 @@ def start_raid():
                         break
                     else:
                         print_msg("\n❌ 올바르지 않은 명령입니다. 다시 선택해주세요.\n")
-                
+                #방어
                 if p_action == '1':
                     is_protecting = True
                     print_msg(f"\n🛡️ {player['name']}의 방어! 공격을 막을 준비를 합니다.")
+                #고드름침
                 elif p_action == '2':
                     # [패치] 고드름침 타격 횟수 3~5회로 변경
                     hits = random.randint(3, 5)
@@ -179,7 +182,7 @@ def start_raid():
                         
                         if random.random() < 0.10:
                             boss["flinched"] = True
-                        
+                        #지구력 1랭업
                         if random.random() < (1/3) and boss['def_stage'] < 6:
                             boss['def_stage'] += 1
                             print("   🛡️ 브리두라스의 [지구력]으로 방어가 올랐다!")
@@ -192,21 +195,23 @@ def start_raid():
                         
                     if boss["flinched"] and boss['hp'] > 0:
                         print_msg("   👑 왕의 징표석 효과 발동! 브리두라스가 풀이 죽었습니다!")
-                        
+                #랭업초기화
                 elif p_action == '3':
                     print_msg(f"\n💨 {player['name']}의 흑안개! 모든 랭크 변화가 초기화됩니다.")
                     boss['def_stage'], boss['spa_stage'] = 0, 0
                     player['atk_stage'] = 0
+                #칼춤
                 elif p_action == '4':
                     print_msg(f"\n⚔️ {player['name']}의 칼춤! 공격력이 크게 상승합니다.")
                     player['atk_stage'] = min(6, player['atk_stage'] + 2)
+                #회복약
                 elif p_action == '5':
                     player['recover_left'] -= 1
                     missing_hp = player['max_hp'] - player['hp']
                     heal_amt = int(missing_hp * 0.7)
                     player['hp'] += heal_amt
                     print_msg(f"\n💚 {player['name']}의 회복! 잃은 체력의 70%인 {heal_amt}만큼 회복했습니다.")
-                    
+            #한카리아스 기배     
             elif player["name"] == "한카리아스":
                 while True:
                     print("1. 기충전 (다음 공격시 급소율 50% 고정)")
@@ -223,27 +228,31 @@ def start_raid():
                         break
                     else:
                         print_msg("\n❌ 올바르지 않은 명령입니다. 다시 선택해주세요.\n")
-                
+                #기충전
                 if p_action == '1':
                     print_msg(f"\n🔥 {player['name']}의 기충전! 다음 공격은 급소율이 50%로 설정됩니다.")
                     player['focus_energy'] = True
+                #트악
                 elif p_action == '2':
                     print_msg(f"\n⛸️ {player['name']}의 트리플악셀!")
                     rand_val = random.random() * 100
-                    
+                    #일타
                     if rand_val < 72.9:
                         hits, powers = 3, [30, 60, 120]
                         print(f"   ✨ 72.9% 확률 성공! 3회 연속 공격을 개시합니다.")
+                    #잃다
                     elif rand_val < 72.9 + 8.1:
                         hits, powers = 2, [30, 60]
                         print(f"   🎯 8.1% 확률 발생! 2회 연속 공격을 개시합니다.")
+                    #1타    
                     elif rand_val < 72.9 + 8.1 + 9.0:
                         hits, powers = 1, [30]
                         print(f"   💥 9.0% 확률 발생! 1회 공격만 성공했습니다.")
+                    #감나빗    
                     else:
                         hits, powers = 0, []
                         print(f"   💨 10.0% 확률 발생! 기술이 완전히 빗나갔습니다.")
-                    
+                    #급소
                     for i in range(hits):
                         crit_chk = 0.5 if player['focus_energy'] else 0.0417
                         dmg, crit = calculate_damage(powers[i], player['atk'], boss['def'], player['atk_stage'], boss['def_stage'], crit_chk, player['crit_mult'], 1.0)
@@ -252,7 +261,7 @@ def start_raid():
                             print(f"   💥 {i+1}타: [치명타!] {dmg}의 파괴적인 피해!")
                         else:
                             print(f"   🎯 {i+1}타: {dmg}의 피해.")
-                        
+                        #지구력
                         if random.random() < (1/3) and boss['def_stage'] < 6:
                             boss['def_stage'] += 1
                             print("   🛡️ 브리두라스의 [지구력]으로 방어가 올랐다!")
@@ -261,10 +270,11 @@ def start_raid():
                     # 공격 시전 완료 시 기충전 상태 소모
                     if player['focus_energy']:
                         player['focus_energy'] = False
-                        
+               #구멍파기        
                 elif p_action == '3':
                     print_msg(f"\n⛏️ {player['name']}가 땅속 깊숙이 파고들어 몸을 숨겼습니다! (이번 턴 공격 완전 회피)")
                     player['digging'] = True
+                #삑살구술 빗나갈 확률 == 필중    
                 elif p_action == '4':
                     # [패치 적용] 약화된 땅가르기 메커니즘
                     print_msg(f"\n🌍 {player['name']}의 약화된 땅가르기!")
@@ -273,7 +283,7 @@ def start_raid():
                         boss['hp'] -= dmg
                         print_msg(f"   💥 쩍 갈라진 틈으로 브리두라스가 추락합니다! 명중에 성공하여 현재 체력의 절반({dmg})의 엄청난 피해를 입혔습니다!")
                         
-                        # 물리적 타격으로 간주하여 지구력 발동 연산
+                        #지구력 발동
                         if random.random() < (1/3) and boss['def_stage'] < 6:
                             boss['def_stage'] += 1
                             print_msg("   🛡️ 브리두라스의 [지구력]으로 방어가 올랐다!")
@@ -283,14 +293,14 @@ def start_raid():
                     # 공격 시전 완료 시 기충전 상태 소모
                     if player['focus_energy']:
                         player['focus_energy'] = False
-                        
+                #회복약        
                 elif p_action == '5':
                     player['recover_left'] -= 1
                     missing_hp = player['max_hp'] - player['hp']
                     heal_amt = int(missing_hp * 0.7)
                     player['hp'] += heal_amt
                     print_msg(f"\n💚 {player['name']}의 회복! 잃은 체력의 70%인 {heal_amt}만큼 회복했습니다.")
-
+        #레이드 클리어 메세지
         if boss["hp"] <= 0:
             print("\n==================================================")
             print(f"🎉 축하합니다! {turn}턴 만에 레이드 보스 브리두라스를 쓰러뜨렸습니다!")
@@ -315,12 +325,13 @@ def start_raid():
                     print_msg(f"💨 {player['name']}가 땅속에 숨어있어 브리두라스의 공격이 빗나갔습니다!")
                 elif boss_attack_guaranteed:
                     has_hit = True
+                #하지만이렇게간단하게피했습니다
                 else:
                     if random.random() < 0.05:
                         print_msg("🍃 바람의 축복 효과 발동! 5%의 회피율로 브리두라스의 일렉트로빔을 회피했습니다!")
                     else:
                         has_hit = True
-                        
+                #일렉트로빔 피격판정       
                 if has_hit:
                     dmg, _ = calculate_damage(130, boss['spa'], player['spd'], boss['spa_stage'], player['def_stage'], 0, 1.0)
                     player['hp'] = max(0, player['hp'] - dmg)
@@ -328,15 +339,16 @@ def start_raid():
                     
                     if boss['spa_stage'] < 6:
                         boss['spa_stage'] += 1
-                        print_msg("🔺 브리두라스의 [일렉트로빔] 효과! 특수공격력이 확실하게 1랭크 상승합니다! (100% 확률)")
+                        print_msg("🔺 브리두라스의 [일렉트로빔] 효과! 특수공격력이 1랭크 상승합니다!        ")
             
-            #용성군
+            #보스 공격
             else:
                 b_action = random.choice(['1', '2', '3', '4'])
-                
+                #일렉트로빔
                 if b_action == '1':
                     print_msg("⚡ 브리두라스가 전기를 흡수하며 일렉트로빔 에너지를 모으기 시작합니다!")
                     boss['charging'] = True
+                #용성군
                 elif b_action == '2':
                     print_msg("☄️ 브리두라스의 용성군 공격!")
                     has_hit = False
@@ -360,10 +372,10 @@ def start_raid():
                         player['hp'] = max(0, player['hp'] - dmg)
                         print_msg(f"💥 엄청난 운석이 떨어져 {dmg}의 피해를 입었습니다.")
                         
-                        # 공격이 적중했을 때만 랭크 다운 발생하도록 수정
+                        # 공격이 적중했을 때 랭크 다운                       
                         boss['spa_stage'] = max(-6, boss['spa_stage'] - 2)
                         print_msg("🔻 브리두라스의 특수공격력이 크게 하락합니다.")
-                #스톤엣지        
+                #스톤엣지  
                 elif b_action == '3':
                     print_msg("🪨 브리두라스의 스톤엣지 공격!")
                     has_hit = False
@@ -405,11 +417,11 @@ def start_raid():
                     if has_hit:
                         dmg, _ = calculate_damage(80, boss['atk'], player['def'], 0, player['def_stage'], 0, 1.0)
                         player['hp'] = max(0, player['hp'] - dmg)
-                        print_msg(f"💥 {boss['name']}의 돌진으로 인해 {dmg}의 피해를 입었습니다.")
-
+                        print_msg(f"💥 {boss['name']}의 박치기로 인해 {dmg}의 피해를 입었습니다.")
+        #전멸
         if player["hp"] <= 0:
             print("\n==================================================")
-            print("💀 본인의 포켓몬이 눈앞이 캄캄해졌습니다. 레이드 실패...")
+            print("💀 눈앞이 캄캄해졌다! 레이드 실패...")
             print("==================================================")
             break
 
@@ -420,5 +432,5 @@ def start_raid():
         
         boss_attack_guaranteed = False  
         turn += 1
-
+#게임 시작
 start_raid()
